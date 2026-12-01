@@ -574,7 +574,8 @@ const uploads = {};   // pack -> [dataURL]
 let SW = 1600, SH = 900;
 function fit() {
   const k = Math.min(innerWidth / 1600, innerHeight / 900), st = $('#stage').style;
-  SW = innerWidth / k; SH = innerHeight / k;
+  // fill wide / tall windows, but only so far (a phone held upright would stretch the page into a long strip): past that, blue bands
+  SW = Math.min(innerWidth / k, 2560); SH = Math.min(innerHeight / k, 1100);
   const ox = (SW - 1600) / 2, oy = (SH - 900) / 2;
   // share card: the card + the right column sit in the middle; the card is centred top-to-bottom unless that would hit the logo
   const cardL = ox + 230, cardT = Math.max(cardL >= 280 ? 52 : 84, Math.round((SH - 796) / 2));
