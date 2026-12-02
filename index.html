@@ -191,7 +191,7 @@ body[data-s="share"] #scan{visibility:hidden}
 .under .hint{font:500 13px Inter;opacity:.75;margin-right:18px}
 
 /* 12-01 layout: light above the can, can colour line below, stickers left, mix floats on the blue */
-#mixp{position:absolute;right:56px;top:110px;width:330px;color:#fff;padding:0}
+#mixp{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:330px;color:#fff;padding:0}   /* 她 12-02：太靠上 → 上下跟罐子一起居中 */
 #mixp .top{display:flex;align-items:baseline;justify-content:space-between}
 #mixp .ttl{font-size:52px;color:#fff}
 #mixp .lbl{color:rgba(255,255,255,.65)}
@@ -217,13 +217,23 @@ body[data-s="share"] #scan{visibility:hidden}
 .tank2 i.lt b,.tank2 i.lt small{color:#0b1f4d}
 .tank2::after{content:'';position:absolute;left:16px;top:22px;bottom:22px;width:9px;border-radius:6px;background:rgba(255,255,255,.35)}
 .rest{font:700 11px Inter;letter-spacing:.08em;opacity:.8;text-align:center}
-.tankw{position:relative}
-.tankw .lead{position:absolute;left:190px;top:0;overflow:visible;fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.5}
-.olab{position:absolute;left:210px;transform:translateY(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;color:#fff}
-.olab i{width:8px;height:8px;border-radius:2px;box-shadow:0 0 0 1.5px #fff;flex:none}
-.olab span{display:flex;flex-direction:column;gap:1px}
-.olab b{font:400 18px EC;line-height:.9}
-.olab small{font:800 8px Inter;letter-spacing:.1em;opacity:.85}
+/* 12-02 thin layers: A OTHERS / B floor / C list (她挑) */
+.tank2 i .one{display:flex;align-items:baseline;gap:6px;font:800 9px Inter;letter-spacing:.1em;color:#fff;position:relative;white-space:nowrap}
+.tank2 i .one b{font:400 17px EC;line-height:1}
+.tank2 i.lt .one{color:#0b1f4d}
+.tank2 i.oth b,.tank2 i.oth small,.tank2 i.oth .one{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.pour2.vc .tank2{height:300px;width:170px}
+.orest{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;max-width:310px}
+.orest span{white-space:nowrap;display:flex;align-items:center;gap:5px}
+.orest i{width:7px;height:7px;border-radius:2px}
+.mlist{width:300px;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:7px}
+.mlist div{display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:5px}
+.mlist i{width:9px;height:9px;border-radius:2px;flex:none}
+.mlist small{font:800 9px Inter;letter-spacing:.1em;flex:1;white-space:nowrap}
+.mlist b{font:400 18px EC;line-height:1}
+#mixpick{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:#fff;color:#003DA5;border-radius:99px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.3);font:800 11px Inter}
+#mixpick button{padding:8px 14px;border-radius:99px;letter-spacing:.06em}
+#mixpick button.on{background:#003DA5;color:#fff}
 .drag-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));max-width:220px;max-height:110px}
 
 .under{position:absolute;left:calc(var(--ox) + 440px);width:720px;top:auto;bottom:34px;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -448,7 +458,7 @@ body.mob[data-s="share"]{overflow-y:auto}
 .mob .round.side-l{left:8px}.mob .round.side-r{left:338px}
 .mob #openfridge{display:none!important}
 /* the mix: one bar + POST, right above the panel */
-.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);width:auto;display:flex;align-items:center;gap:10px}
+.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);transform:none;width:auto;display:flex;align-items:center;gap:10px}
 .mob #mixp .top,.mob #mixbody{display:none}
 .mob #mixstrip{display:flex;flex:1;height:32px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.12)}
 #mixstrip i{display:flex;align-items:center;justify-content:center;font:800 9px Inter;letter-spacing:.04em;color:#fff;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .4s}
@@ -1047,21 +1057,43 @@ function toPct(m) {
 }
 const goalOf = k => following ? (Object.fromEntries(FRIEND_MIX)[k] || 0) : null;
 const LIGHT_KEYS = [ONE, 'POOKIE'];   // light layers get dark numbers
+let MIXV = (new URLSearchParams(location.search).get('mixv') || 'b').toLowerCase();
+if (new URLSearchParams(location.search).has('pick')) {   // 切换面板：她自己点着比
+  const pk = document.createElement('div'); pk.id = 'mixpick';
+  pk.innerHTML = [['a', 'A · OTHERS'], ['b', 'B · MIN HEIGHT'], ['c', 'C · LIST']].map(([v, t]) => `<button data-v="${v}" class="${v === MIXV ? 'on' : ''}">${t}</button>`).join('');
+  pk.onclick = e => { const v = e.target.dataset.v; if (!v) return; MIXV = v; pk.querySelectorAll('button').forEach(o => o.classList.toggle('on', o.dataset.v === v)); renderMix(); };
+  document.body.appendChild(pk);
+}
 function renderMix() {
   const b = $('#mixbody');
   $('#mixstrip').innerHTML = mix.length ? mix.map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="width:${x.p}%;background:${COLOR[x.key]}">${x.p >= 15 ? x.p + '% ' + x.key : ''}</i>`).join('') : '<span>Stick your first sticker</span>';   // phone: one bar
   $('#postnow').disabled = !mix.length;
   $('#mixcount').textContent = mix.length ? mix.length + (mix.length > 1 ? ' PERSONALITIES' : ' PERSONALITY') : '';
   if (!mix.length) { b.innerHTML = '<div class="pour2"><div class="tank2"></div><div class="rest">Stick your first sticker<br>and watch your can fill up.</div></div>'; return; }
-  // 她 12-02：层太薄时罐子里的百分比被挤掉 → 放得下（≥42px）的写在罐里，放不下的挪到罐子右边、一根细线指着那一层
-  const H = 372, fits = x => x.p / 100 * H >= 42;   // tank inner height (380 - 2×4 border)
-  let y0 = 0; const outs = [];
-  mix.forEach(x => { const h = x.p / 100 * H; if (!fits(x)) outs.push({ ...x, mid: y0 + h / 2 + 4 }); y0 += h; });   // top layer = biggest
-  outs.forEach(o => o.y = o.mid); for (let i = 1; i < outs.length; i++) outs[i].y = Math.max(outs[i].y, outs[i - 1].y + 30);   // no overlaps
-  const over = outs.length ? outs[outs.length - 1].y - 370 : 0; if (over > 0) outs.forEach(o => o.y -= over);   // keep them beside the tank
-  b.innerHTML = `<div class="pour2"><div class="tankw"><div class="tank2">${mix.slice().reverse().map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="height:${x.p}%;background:${COLOR[x.key]}">${fits(x) ? `<b>${x.p}%</b><small>${x.key}</small>` : ''}</i>`).join('')}</div>
-    ${outs.length ? `<svg class="lead" width="18" height="380">${outs.map(o => `<path d="M0 ${o.mid}H5L13 ${o.y}H18"/>`).join('')}</svg>` : ''}
-    ${outs.map(o => `<div class="olab" style="top:${o.y}px"><i style="background:${COLOR[o.key]}"></i><span><b>${o.p}%</b><small>${o.key}</small></span></div>`).join('')}</div></div>`;
+  // 她 12-02：层太薄时罐子里的百分比被挤掉（挪到罐外加细线她觉得怪）→ 三种给她挑（?mixv=a|b|c，?pick 出切换面板）
+  //   A 合成 OTHERS：放得下的（最多 4 层）照实写，其余合成一层彩条 OTHERS，下面一行写里面有谁
+  //   B 最低高度：每层至少能写一行小字，数字照实，画的高度不完全按比例
+  //   C 罐子 + 清单：罐子按真实比例、放得下才写字，下面一张清单列全部
+  const V = MIXV, H = V === 'c' ? 292 : 372;   // tank inner height (tank minus 2×4 border)
+  let L = mix.map(x => ({ ...x, c: COLOR[x.key] }));
+  if (V === 'a') {
+    const big = L.filter((x, i) => i < 4 && x.p / 100 * H >= 42), rest = L.slice(big.length);
+    L = rest.length > 1 ? [...big, { key: 'OTHERS', p: rest.reduce((a, x) => a + x.p, 0), members: rest,
+      c: `repeating-linear-gradient(115deg,${rest.map((x, i) => `${x.c} ${i * 14}px ${(i + 1) * 14}px`).join(',')})` }] : L;
+  }
+  const floor = V === 'c' ? 0 : Math.min(28, H / L.length);   // B (and OTHERS in A): never thinner than one line
+  let fixed = new Set(), hs;
+  for (let k = 0; k < L.length; k++) {   // layers under the floor get the floor; the rest share what's left in proportion
+    const freeP = L.filter(x => !fixed.has(x)).reduce((a, x) => a + x.p, 0), freeH = H - fixed.size * floor;
+    hs = L.map(x => fixed.has(x) ? floor : x.p / freeP * freeH);
+    const under = L.filter((x, i) => !fixed.has(x) && hs[i] < floor); if (!under.length) break; under.forEach(x => fixed.add(x));
+  }
+  const lay = L.map((x, i) => ({ ...x, h: hs[i] })).reverse();
+  const txt = x => x.h >= 42 ? `<b>${x.p}%</b><small>${x.key}</small>` : V === 'c' ? '' : `<span class="one"><b>${x.p}%</b> ${x.key}</span>`;
+  const others = L.find(x => x.key === 'OTHERS');
+  b.innerHTML = `<div class="pour2 v${V}"><div class="tank2">${lay.map(x => `<i class="${x.key !== 'OTHERS' && isLight(x.c) ? 'lt' : ''} ${x.key === 'OTHERS' ? 'oth' : ''}" style="height:${x.h}px;background:${x.c}">${txt(x)}</i>`).join('')}</div>
+    ${others ? `<div class="rest orest"><span>OTHERS =</span>${others.members.map(x => `<span><i style="background:${x.c}"></i>${x.p}% ${x.key}</span>`).join('')}</div>` : ''}
+    ${V === 'c' ? `<div class="mlist">${L.map(x => `<div><i style="background:${x.c}"></i><small>${x.key}</small><b>${x.p}%</b></div>`).join('')}</div>` : ''}</div>`;
 }
 addEventListener('message', e => {
   if (!e.data || e.data.type !== 'deck') return;
