@@ -780,6 +780,15 @@ $('#enter').onclick = () => {
   $('#no').textContent = ''; go('deck');
 };
 $('#skip').onclick = () => go('deck');   // class demo only — a real alcohol-brand site can't skip the age gate
+// 她 12-02：给她看改动，链接直接停在那一步：?step=deck（跳过年龄页）· ?step=share（贴好 FOODIE + NERD 两张、直接到分享卡）。可以跟 ?phone 一起用
+(async () => {
+  const step = new URLSearchParams(location.search).get('step'); if (!step) return;
+  await new Promise(r => { const f = () => { try { if (can().addSticker) return r(); } catch (e) {} setTimeout(f, 100); }; f(); });
+  go('deck');
+  if (step !== 'share') return;
+  for (const k of ['FOODIE', 'NERD']) { can().addSticker(abs(WORD_STK(k)), k); await new Promise(r => setTimeout(r, 400)); }
+  await new Promise(r => setTimeout(r, 600)); $('#done').click();
+})();
 
 // ---------- 2 · deck: STICKERS / CAN ----------
 $('#tabs').innerHTML = PERS.map(([k, c]) => k === ONE ? `<button data-k="${k}" class="one" style="--c:${COLOR[k]}" title="${k}">1 OF 1</button>` : `<button data-k="${k}" style="--c:${COLOR[k]}" title="${k}"><img src="${WORD_STK(k)}" alt="${k}"></button>`).join('');
