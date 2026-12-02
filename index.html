@@ -191,7 +191,26 @@ body[data-s="share"] #scan{visibility:hidden}
 .under .hint{font:500 13px Inter;opacity:.75;margin-right:18px}
 
 /* 12-01 layout: light above the can, can colour line below, stickers left, mix floats on the blue */
-#mixp{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:330px;color:#fff;padding:0}   /* 她 12-02：太靠上 → 上下跟罐子一起居中 */
+#mixp{position:absolute;right:56px;top:110px;bottom:44px;width:330px;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;gap:16px}   /* 她 12-02：太小、右下角空 → 跟左边贴纸栏一样从上排到底 */
+#mixp .top{width:100%}
+#mixbody{flex:1;min-height:0;width:100%;margin-top:0;display:flex;justify-content:center;align-items:flex-start;position:relative}
+.mcan{display:block;overflow:visible}
+.mcan .tb{font:400 46px EC}
+.mcan .tm{font:400 20px EC}
+.mcan .ts{font:800 10px Inter;letter-spacing:.12em}
+.mempty{position:absolute;left:0;right:0;top:46%;text-align:center;font:700 11px Inter;letter-spacing:.08em;opacity:.8}
+#mixmatch{display:none;width:100%}
+body[data-lay="c"] #mixmatch{display:block}
+#mixmatch .mh{display:flex;justify-content:space-between;align-items:baseline;font:800 10px Inter;letter-spacing:.12em;opacity:.85;margin-bottom:8px}
+#mixmatch .mh span{cursor:pointer;opacity:.8}
+#mixmatch .mh span:hover{opacity:1;text-decoration:underline}
+#mixmatch .mr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#mixmatch button{background:rgba(255,255,255,.12);border-radius:14px;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,transform .15s}
+#mixmatch button:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+#mixmatch img{height:84px;object-fit:contain}
+#mixmatch small{font:700 9px Inter;letter-spacing:.04em;opacity:.85}
+body[data-lay="b"] #mixp{bottom:106px}
+body[data-lay="b"] #openfridge{top:auto;bottom:44px;right:56px;width:330px;justify-content:center}
 #mixp .top{display:flex;align-items:baseline;justify-content:space-between}
 #mixp .ttl{font-size:52px;color:#fff}
 #mixp .lbl{color:rgba(255,255,255,.65)}
@@ -458,8 +477,8 @@ body.mob[data-s="share"]{overflow-y:auto}
 .mob .round.side-l{left:8px}.mob .round.side-r{left:338px}
 .mob #openfridge{display:none!important}
 /* the mix: one bar + POST, right above the panel */
-.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);transform:none;width:auto;display:flex;align-items:center;gap:10px}
-.mob #mixp .top,.mob #mixbody{display:none}
+.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);bottom:auto!important;transform:none;width:auto;display:flex;align-items:center;gap:10px}
+.mob #mixp .top,.mob #mixbody,.mob #mixmatch{display:none!important}
 .mob #mixstrip{display:flex;flex:1;height:32px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.12)}
 #mixstrip i{display:flex;align-items:center;justify-content:center;font:800 9px Inter;letter-spacing:.04em;color:#fff;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .4s}
 #mixstrip i.lt{color:#0b1f4d}
@@ -616,6 +635,7 @@ body.mob[data-s="share"] #canwrap .cbox{opacity:1}
     <div id="mixp">
       <div class="top"><div class="ttl ec">The mix</div><div class="lbl" id="mixcount"></div></div>
       <div id="mixbody"></div>
+      <div id="mixmatch"></div>
       <div id="mixstrip"></div>
       <button class="pill postbtn" id="postnow" disabled>POST TO RECIPES</button>
     </div>
@@ -1057,44 +1077,59 @@ function toPct(m) {
 }
 const goalOf = k => following ? (Object.fromEntries(FRIEND_MIX)[k] || 0) : null;
 const LIGHT_KEYS = [ONE, 'POOKIE'];   // light layers get dark numbers
-let MIXV = (new URLSearchParams(location.search).get('mixv') || 'b').toLowerCase();
+// 她 12-02：右边 THE MIX 怪、太小、右下角空 → 罐子画成真罐子轮廓、右栏跟左边贴纸栏一样从上排到底；右下角三种放法给她挑
+//   ?lay=a 罐子拉长到底 / b 罐子 + 右下角 POST 和 BROWSE RECIPES 一组 / c 罐子 + 右下角「同款性格的配方」三罐；?pick 出切换面板
+let LAY = (new URLSearchParams(location.search).get('lay') || 'a').toLowerCase();
+document.body.dataset.lay = LAY;
 if (new URLSearchParams(location.search).has('pick')) {   // 切换面板：她自己点着比
   const pk = document.createElement('div'); pk.id = 'mixpick';
-  pk.innerHTML = [['a', 'A · OTHERS'], ['b', 'B · MIN HEIGHT'], ['c', 'C · LIST']].map(([v, t]) => `<button data-v="${v}" class="${v === MIXV ? 'on' : ''}">${t}</button>`).join('');
-  pk.onclick = e => { const v = e.target.dataset.v; if (!v) return; MIXV = v; pk.querySelectorAll('button').forEach(o => o.classList.toggle('on', o.dataset.v === v)); renderMix(); };
+  pk.innerHTML = [['a', 'A · TALL CAN'], ['b', 'B · BUTTONS DOWN'], ['c', 'C · MATCHING CANS']].map(([v, t]) => `<button data-v="${v}" class="${v === LAY ? 'on' : ''}">${t}</button>`).join('');
+  pk.onclick = e => { const v = e.target.dataset.v; if (!v) return; LAY = v; document.body.dataset.lay = v; pk.querySelectorAll('button').forEach(o => o.classList.toggle('on', o.dataset.v === v)); renderMix(); };
   document.body.appendChild(pk);
+}
+// can outline in a W×H box: lid, shoulder taper, straight body, rounded foot
+function canPath(W, H) {
+  // like the 3D can: short curved shoulder, lid a bit narrower than the body, foot tucked in
+  const t = 6, bt = H - 6, xl = 14, xr = W - 14, li = 30;
+  return `M${li + 6} ${t} H${W - li - 6} Q${W - li} ${t} ${W - li + 2} ${t + 6} C${W - li + 6} ${t + 22} ${xr} ${t + 24} ${xr} ${t + 44} V${bt - 30} C${xr} ${bt - 12} ${xr - 14} ${bt} ${W - li - 6} ${bt} H${li + 6} C${xl + 14} ${bt} ${xl} ${bt - 12} ${xl} ${bt - 30} V${t + 44} C${xl} ${t + 24} ${li - 6} ${t + 22} ${li - 2} ${t + 6} Q${li} ${t} ${li + 6} ${t} Z`;
 }
 function renderMix() {
   const b = $('#mixbody');
   $('#mixstrip').innerHTML = mix.length ? mix.map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="width:${x.p}%;background:${COLOR[x.key]}">${x.p >= 15 ? x.p + '% ' + x.key : ''}</i>`).join('') : '<span>Stick your first sticker</span>';   // phone: one bar
   $('#postnow').disabled = !mix.length;
   $('#mixcount').textContent = mix.length ? mix.length + (mix.length > 1 ? ' PERSONALITIES' : ' PERSONALITY') : '';
-  if (!mix.length) { b.innerHTML = '<div class="pour2"><div class="tank2"></div><div class="rest">Stick your first sticker<br>and watch your can fill up.</div></div>'; return; }
-  // 她 12-02：层太薄时罐子里的百分比被挤掉（挪到罐外加细线她觉得怪）→ 三种给她挑（?mixv=a|b|c，?pick 出切换面板）
-  //   A 合成 OTHERS：放得下的（最多 4 层）照实写，其余合成一层彩条 OTHERS，下面一行写里面有谁
-  //   B 最低高度：每层至少能写一行小字，数字照实，画的高度不完全按比例
-  //   C 罐子 + 清单：罐子按真实比例、放得下才写字，下面一张清单列全部
-  const V = MIXV, H = V === 'c' ? 292 : 372;   // tank inner height (tank minus 2×4 border)
-  let L = mix.map(x => ({ ...x, c: COLOR[x.key] }));
-  if (V === 'a') {
-    const big = L.filter((x, i) => i < 4 && x.p / 100 * H >= 42), rest = L.slice(big.length);
-    L = rest.length > 1 ? [...big, { key: 'OTHERS', p: rest.reduce((a, x) => a + x.p, 0), members: rest,
-      c: `repeating-linear-gradient(115deg,${rest.map((x, i) => `${x.c} ${i * 14}px ${(i + 1) * 14}px`).join(',')})` }] : L;
-  }
-  const floor = V === 'c' ? 0 : Math.min(28, H / L.length);   // B (and OTHERS in A): never thinner than one line
+  renderMatch();
+  const W = 250, H = Math.max(280, Math.min(640, (b.clientHeight || 520) - 4)), path = canPath(W, H);
+  const svg = inner => `<svg class="mcan" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><clipPath id="mclip"><path d="${path}"/></clipPath></defs>
+    <g clip-path="url(#mclip)"><rect width="${W}" height="${H}" fill="rgba(255,255,255,.1)"/>${inner}<rect x="38" y="${H * .16}" width="10" height="${H * .66}" rx="5" fill="rgba(255,255,255,.3)"/></g>
+    <path d="${path}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M34 14H${W - 34}" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  if (!mix.length) { b.innerHTML = svg('') + '<div class="mempty">Stick your first sticker<br>and watch your can fill up.</div>'; return; }
+  // 12-02 她定 B：每层最低高度（都写得下一行），数字照实，画的高度不完全按比例
+  const top = 6, FH = H - 12;   // fill from the foot up to the lid
+  const L = mix.map(x => ({ ...x, c: COLOR[x.key] }));
+  const floor = Math.min(30, FH / L.length);
   let fixed = new Set(), hs;
   for (let k = 0; k < L.length; k++) {   // layers under the floor get the floor; the rest share what's left in proportion
-    const freeP = L.filter(x => !fixed.has(x)).reduce((a, x) => a + x.p, 0), freeH = H - fixed.size * floor;
+    const freeP = L.filter(x => !fixed.has(x)).reduce((a, x) => a + x.p, 0), freeH = FH - fixed.size * floor;
     hs = L.map(x => fixed.has(x) ? floor : x.p / freeP * freeH);
     const under = L.filter((x, i) => !fixed.has(x) && hs[i] < floor); if (!under.length) break; under.forEach(x => fixed.add(x));
   }
-  const lay = L.map((x, i) => ({ ...x, h: hs[i] })).reverse();
-  const txt = x => x.h >= 42 ? `<b>${x.p}%</b><small>${x.key}</small>` : V === 'c' ? '' : `<span class="one"><b>${x.p}%</b> ${x.key}</span>`;
-  const others = L.find(x => x.key === 'OTHERS');
-  b.innerHTML = `<div class="pour2 v${V}"><div class="tank2">${lay.map(x => `<i class="${x.key !== 'OTHERS' && isLight(x.c) ? 'lt' : ''} ${x.key === 'OTHERS' ? 'oth' : ''}" style="height:${x.h}px;background:${x.c}">${txt(x)}</i>`).join('')}</div>
-    ${others ? `<div class="rest orest"><span>OTHERS =</span>${others.members.map(x => `<span><i style="background:${x.c}"></i>${x.p}% ${x.key}</span>`).join('')}</div>` : ''}
-    ${V === 'c' ? `<div class="mlist">${L.map(x => `<div><i style="background:${x.c}"></i><small>${x.key}</small><b>${x.p}%</b></div>`).join('')}</div>` : ''}</div>`;
+  let y = top; const parts = L.map((x, i) => { const o = { ...x, y, h: hs[i] }; y += hs[i]; return o; });   // biggest on top
+  const ink = x => isLight(x.c) ? '#0b1f4d' : '#fff';
+  b.innerHTML = svg(parts.map(x => `<rect x="0" y="${x.y}" width="${W}" height="${x.h + .5}" fill="${x.c}"/>` +
+    (x.h >= 50 ? `<text x="${W / 2}" y="${x.y + x.h / 2 + 6}" text-anchor="middle" class="tb" fill="${ink(x)}">${x.p}%</text><text x="${W / 2}" y="${x.y + x.h / 2 + 22}" text-anchor="middle" class="ts" fill="${ink(x)}">${x.key}</text>`
+      : `<text x="${W / 2}" y="${x.y + x.h / 2 + 6}" text-anchor="middle" fill="${ink(x)}"><tspan class="tm">${x.p}%</tspan><tspan class="ts" dx="6">${x.key}</tspan></text>`)).join(''));
 }
+// C: cans from the crew that share your biggest personality (click = open the fridge, doesn't touch your can)
+function renderMatch() {
+  const m = $('#mixmatch'); if (!m) return;
+  const k = mix[0] && mix[0].key, list = (k ? RECIPES.filter(r => r.stickers.some(s => s.key === k)) : []).concat(RECIPES).filter((r, i, a) => a.indexOf(r) === i).slice(0, 3);
+  m.innerHTML = `<div class="mh">${k ? `MORE ${k} CANS` : 'CANS FROM THE CREW'}<span>see all →</span></div><div class="mr">${list.map(r => `<button data-id="${r.id}"><img src="${r.thumb}" alt=""><small>${r.by}</small></button>`).join('')}</div>`;
+  m.querySelector('.mh span').onclick = () => $('#openfridge').click();
+  m.querySelectorAll('button').forEach(o => o.onclick = () => $('#openfridge').click());
+}
+let mixH = 0;   // the can is drawn to fit the column: redraw when the column's height changes (window resize, layout switch, page shown)
+new ResizeObserver(() => { const h = $('#mixbody').clientHeight; if (h && Math.abs(h - mixH) > 2) { mixH = h; renderMix(); } }).observe($('#mixbody'));
 addEventListener('message', e => {
   if (!e.data || e.data.type !== 'deck') return;
   mix = toPct(e.data.mix); renderMix();   // DONE works with no stickers too (她 12-01)
