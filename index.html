@@ -205,7 +205,7 @@ body[data-s="share"] #scan{visibility:hidden}
 .rcan .shade{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
 /* 12-02 toon can (三渲二): liquid under a see-through shell, numbers under the can */
 .tcan{position:relative;flex:none;margin:0 auto}
-.tcan .liq{position:absolute;inset:0;-webkit-mask:url(mixcan-mask.png?v=flat3) center/100% 100% no-repeat;mask:url(mixcan-mask.png?v=flat3) center/100% 100% no-repeat}
+.tcan .liq{position:absolute;inset:0;-webkit-mask:url(mixcan-mask.png?v=flat4) center/100% 100% no-repeat;mask:url(mixcan-mask.png?v=flat4) center/100% 100% no-repeat}
 .tcan .liq i{position:absolute;left:0;right:0;transition:top .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
 .tcan .surf{position:absolute;left:0;right:0;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,#fff);transition:top .45s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:3}
 .tcan .surf.slosh{animation:slosh .7s cubic-bezier(.3,.7,.3,1)}
@@ -223,8 +223,8 @@ body[data-s="share"] #scan{visibility:hidden}
 .tcan .liq i b,.tcan .liq i small{-webkit-text-stroke:3px #0b1f4d;paint-order:stroke fill}
 .tcan .liq i small{-webkit-text-stroke-width:2.5px}
 .tcan .liq i.two b{-webkit-text-stroke-width:5px}
-.mempty2{position:absolute;left:0;right:0;top:46%;text-align:center;font:800 10px Inter;letter-spacing:.12em;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .2s}
-.tcan.empty .mempty2{opacity:.75}
+.mempty2{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 17px Inter;letter-spacing:.08em;line-height:1.35;color:#fff;z-index:2;opacity:0;pointer-events:none;transition:opacity .2s}   /* 她 12-03：字太小看不清 */
+.tcan.empty .mempty2{opacity:1}
 
 #mixmatch{display:none;width:100%}
 body[data-lay="c"] #mixmatch{display:block}
@@ -1135,7 +1135,7 @@ function renderMix() {
   renderMatch();
   const H = Math.round(Math.max(260, Math.min(560, (b.clientHeight || 560) - 6))), W = Math.round(H * MIXCAN.ar);
   if (mixBuilt !== H) {   // build the can once per size; after that only the liquid moves
-    b.innerHTML = `<div class="tcan" style="width:${W}px;height:${H}px"><div class="pour"></div><div class="liq"></div><img src="mixcan-shell.png?v=flat3" alt=""><div class="mempty2">STICK A STICKER<br>TO START POURING</div></div>`;
+    b.innerHTML = `<div class="tcan" style="width:${W}px;height:${H}px"><div class="pour"></div><div class="liq"></div><img src="mixcan-shell.png?v=flat4" alt=""><div class="mempty2">STICK A STICKER<br>TO START POURING</div></div>`;
     mixBuilt = H; mixLayers = new Map();
   }
   const tc = b.querySelector('.tcan'), liq = b.querySelector('.liq'), T = H * MIXCAN.top, B = H * MIXCAN.bot, LH = B - T;
